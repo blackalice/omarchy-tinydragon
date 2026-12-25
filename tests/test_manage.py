@@ -148,6 +148,21 @@ class Tests(unittest.TestCase):
         finally:
             ask.omarchy_version = real
 
+    def test_better_search_comes_along(self):
+        steps = lambda: manage.steps(manage.Place(), "two")
+        self.assertEqual(steps(), ["two", "ranker"])
+        manage.get_one(manage.Place(), "one", lambda n: None)  # as when the rest was cancelled
+        self.assertEqual((manage.better_search(manage.Place()), steps()), ("missing", ["two", "ranker"]))
+        manage.get_one(manage.Place(), "ranker", lambda n: None)
+        self.assertEqual((manage.better_search(manage.Place()), steps()), ("here", ["two"]))
+        manage.remove(manage.Place(), "ranker")  # someone who does without it is not given it again
+        self.assertEqual((manage.better_search(manage.Place()), steps()), ("removed", ["two"]))
+        manage.get_one(manage.Place(), "ranker", lambda n: None)
+        self.assertEqual(manage.better_search(manage.Place()), "here")
+        ask.save_config(reranker={"url": "http://127.0.0.1:8081/v1/rerank"})  # their own
+        manage.remove(manage.Place(), "one")
+        self.assertEqual((manage.better_search(manage.Place()), steps()), ("here", ["two"]))
+
     def test_own_settings_stay(self):
         ask.save_config(server="http://127.0.0.1:1/v1", model="mine", models=["mine"])
         manage.get(manage.Place(), "one")

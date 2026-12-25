@@ -393,6 +393,12 @@ BarWidget {
       spacing: Style.space(4)
       Rectangle { width: parent.width; height: 1; color: root.ink; opacity: 0.12 }
       Leads {
+        visible: !root.fresh && !root.downloading && root.info !== null && root.info.hardware === "ready" && root.info.reranker.state === "missing" && !root.info.reranker.own && root.info.reranker.fits
+        text: strings.t("addSearch")
+        mark: root.info ? root.size(root.info.reranker.size) + "  󰇚" : ""
+        onClicked: root.fetch(root.info.reranker)
+      }
+      Leads {
         visible: !root.fresh && root.info !== null && root.info.hotkey === false
         text: strings.t(root.copied ? "hotkeyCopied" : "hotkey")
         mark: root.copied ? "✓" : "󰆏"
@@ -436,6 +442,14 @@ BarWidget {
           about: strings.t(modelData.about)
           details: strings.t("needs").arg(Commons.I18n.formatNumber(modelData.memory, 1))
         }
+      }
+      Entry {
+        visible: root.info !== null && (item.here || !item.own)
+        item: root.info ? root.info.reranker : ({ id: "", here: false, size: 0 })
+        label: strings.t("betterSearch")
+        about: strings.t("findsMore")
+        details: strings.t("needs").arg(Commons.I18n.formatNumber(item.memory || 0, 1))
+        removable: item.own === false
       }
     }
     Column {

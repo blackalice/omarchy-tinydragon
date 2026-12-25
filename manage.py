@@ -329,9 +329,17 @@ def has_hotkey():
     return False
 
 
+def better_search(place):
+    """Whether passages are ranked by a model: "here", "removed" when someone chose to do without, or "missing"."""
+    if place.config.get("reranker") and (place.by_hand or place.has(RERANKER) or f":{SEARCH_PORT}/" not in str(place.config["reranker"].get("url"))):
+        return "here"
+    return "removed" if "reranker" in place.config and not place.config["reranker"] else "missing"
+
+
 def steps(place, wanted):
-    """What to download for this, in order. The first model brings the better search along, where there is memory for it."""
-    extra = [RERANKER["id"]] if memory()[0] >= RERANKER["least"] and not place.has(RERANKER) else []
+    """What to download for this, in order. Any model brings the better search along if it is missing and there is memory for it."""
+    search = better_search(place)
+    extra = [RERANKER["id"]] if memory()[0] >= RERANKER["least"] and search != "here" else []
     if wanted == "setup":
         try:
             ask.find_wikipedia(place.config)
@@ -340,8 +348,7 @@ def steps(place, wanted):
             wiki = ["wikipedia"]
         manual = [] if has_manual(place) else ["omarchy"]
         return ([] if place.has(best_model()) else [best_model()["id"]]) + extra + manual + wiki
-    first = not place.by_hand and not any(place.has(m) for m in MODELS)
-    return [wanted] + (extra if first and any(m["id"] == wanted for m in MODELS) else [])
+    return [wanted] + (extra if not place.by_hand and search == "missing" and any(m["id"] == wanted for m in MODELS) else [])
 
 
 def size_of(wanted):
@@ -621,7 +628,7 @@ def status(place):
     todo = steps(place, "setup")
     return {"hardware": "ready" if place.by_hand else kind, "engine": place.by_hand or os.access(place.server(), os.X_OK), "managed": not place.by_hand or bool(place.stop),
             "running": answers(place.address), "model": place.config.get("model") or "", "memory": round(total, 1), "free": round(free, 1), "disk": round(shutil.disk_usage(os.path.expanduser("~")).free / GB),
-            "models": here[:-1] + extra, "reranker": here[-1], "best": best_model()["id"], "hotkey": has_hotkey(), "job": read_job(place), "folder": ask.data_folder(place.config),
+            "models": here[:-1] + extra, "reranker": {**here[-1], "here": better_search(place) == "here", "state": better_search(place), "own": place.by_hand}, "best": best_model()["id"], "hotkey": has_hotkey(), "job": read_job(place), "folder": ask.data_folder(place.config),
             "wikipedias": sizes, "sets": [{**s, "here": present[s["id"]], "newer": newer.get(s["id"], False), "needs": needs.get(s["id"], [])} for s in SETS], "own": list(ask.own_libraries(place.config)),
             "setup": {"id": "setup", "size": sum(map(size_of, todo)), "steps": todo, "needs": sorted({p for s in todo for p in needs.get(s, [])})}}
 

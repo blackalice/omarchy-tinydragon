@@ -47,7 +47,7 @@ manual: about 8.4 GB on a computer with 16 GB of memory. To pick for yourself, c
 | Gemma 4 E2B | Fastest | 3.4 GB | about 3.9 GB |
 | DR-Tulu2 4B | Close to E4B, smaller download | 2.6 GB | about 4.1 GB |
 | Qwen3.5 4B | A good all-rounder | 2.6 GB | about 4.1 GB |
-| Better search | Finds the right passage more often. Recommended | 0.6 GB | about 1.5 GB more |
+| Better search | Comes along with any model, nothing to set up | 0.6 GB | about 1.5 GB more |
 
 Then the data sets you want: Wikipedia (the most popular articles, 3.5 GB), Omarchy's manual with your own shortcuts, and
 the Arch Wiki. If the NPU's driver (`fastrpc`) or another package is missing, a terminal opens to install it.
@@ -163,7 +163,7 @@ The bar menu fills these in. Without settings it uses the first server it finds 
 | `chat` | What "Open chat" runs instead of the simple chat page: a command, as a list |
 | `refresh` | `false` stops Omarchy's manual from being fetched again by itself after an Omarchy update |
 | `selection` | `false` stops the popup from reading selected text. On by default |
-| `reranker` | Recommended if you have the memory, see below |
+| `reranker` | Better search. Filled in for you on Snapdragon; for your own server, see below |
 | `context` | How much the model can read at once, in tokens. 8192 unless you say otherwise |
 
 ### Running llama.cpp on 16 GB of memory or less
@@ -171,12 +171,17 @@ The bar menu fills these in. Without settings it uses the first server it finds 
 `llama-server` keeps up to 8 GB of old prompts by default. Start it with `--cache-ram 256
 --ctx-checkpoints 4`, or it can slowly fill your memory as you ask questions.
 
-### Recommended: a reranking model
+### Better search
 
-This small second model reads the passages found and picks the ones that answer the question. It made the biggest
+**On Snapdragon this is set up for you**, with any model, on computers with at least 10 GB of memory. The rest of this section
+explains what it does, and how to have it with a server of your own.
+
+A small second model, a reranker, reads the passages found and picks the ones that answer the question. It made the biggest
 difference of anything tried: on 26 questions where matching words did not put the right passage in the first two, it came
 first 20 times. It also tells when nothing found is about the question, so the popup looks elsewhere instead of guessing.
-Qwen3-Reranker 0.6B uses about 1.5 GB and adds about a second. Run one with `llama-server --reranking` and add:
+Qwen3-Reranker 0.6B uses about 1.5 GB and adds about a second.
+
+With your own server, run it with `llama-server --reranking` and add:
 
 ```json
 "reranker": { "url": "http://127.0.0.1:8081/v1/rerank", "model": "qwen3-reranker" }
@@ -201,11 +206,11 @@ Everything the model is told is in `prompts.py`.
 
 ## How good is it?
 
-178 questions on a Snapdragon X2 Plus NPU with 16 GB of memory, all 4-bit models with the reranking model: 110 for the
+178 questions on a Snapdragon X2 Plus NPU with 16 GB of memory, all 4-bit models with better search: 110 for the
 December 2026 "most popular" Wikipedia, 68 about Arch and Omarchy. 12 ask about made-up things, where the right answer is
 that it could not be found. Marked by pattern, then the misses were read by the author's AI assistant, which corrected one mark.
 
-| Model | Wikipedia | How-to | Made-up ones refused | Average time | Memory, with the reranking model |
+| Model | Wikipedia | How-to | Made-up ones refused | Average time | Memory, with better search |
 |---|---|---|---|---|---|
 | Gemma 4 E4B | 106 | 65 | 11 | 4.1 s | about 6 GB |
 | DR-Tulu2 4B * | 104 | 66 | 11 | 4.5 s | about 5.5 GB |

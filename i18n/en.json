@@ -99,5 +99,8 @@
   "checkFailed": "Couldn't check. Is there an internet connection?",
   "upToDate": "Up to date",
   "updateFound": "There's a newer Wikipedia",
-  "withSystem": "Updates with your system"
+  "withSystem": "Updates with your system",
+  "betterSearch": "Better search",
+  "findsMore": "For every model",
+  "addSearch": "Add better search"
 }

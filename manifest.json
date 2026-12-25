@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "blackalice.tinydragon",
   "name": "TinyDragon",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "blackalice",
   "description": "Actually useful offline AI, using your Snapdragon's NPU. Quick answers from Wikipedia, the Arch Wiki, Omarchy's manual and your own documents",
   "kinds": [
